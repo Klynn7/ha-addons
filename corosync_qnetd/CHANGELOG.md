@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026.11.29.1
+
+Debian package updates:
+
+- `login.defs` `1:4.17.4-2` → `1:4.17.4-2+deb13u1`
+- `passwd` `1:4.17.4-2` → `1:4.17.4-2+deb13u1`
+
 ## 2026.11.25.1
 
 Debian package updates:

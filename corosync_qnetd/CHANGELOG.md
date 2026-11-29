@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2026.11.29.3
 
 - AppArmor: signal rules now match the installed add-on's profile name, which Supervisor prefixes with the repository ID. Still in complain mode.
 

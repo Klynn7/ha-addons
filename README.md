@@ -20,20 +20,8 @@ Run the workflow manually with **force** to publish without changes.
 
 Each release prepends an entry to `corosync_qnetd/CHANGELOG.md` (shown in Home Assistant's update dialog) listing changed Debian packages. For hand-written notes, add an `## Unreleased` section at the top of the changelog; the next release renames it to the new version. Without one, the subjects of commits that changed the add-on since the last release are used.
 
-### Proxmox setup
+### Setup and SSH
 
-```
-# every node
-apt install corosync-qdevice
+Full instructions are in [`corosync_qnetd/DOCS.md`](corosync_qnetd/DOCS.md), which Home Assistant also shows on the add-on's **Documentation** tab. That covers turning SSH on from the **Configuration** tab, running `pvecm qdevice setup`, and turning SSH off again.
 
-# setup node: /root/.ssh/config
-Host <HA IP>
-    Port 2222
-    User root
-
-# add the setup node's /root/.ssh/id_rsa.pub to the add-on's authorized_keys, start it, then:
-pvecm qdevice setup <HA IP>
-pvecm status
-```
-
-Afterwards: restart the add-on, then clear `authorized_keys` and restart again to turn sshd off.
+In short, `authorized_keys` is the on/off switch for SSH. Add the setup node's `/root/.ssh/id_rsa.pub` and restart the add-on to start sshd on `ssh_port` (key auth only). Set it back to `[]` and restart to stop sshd.

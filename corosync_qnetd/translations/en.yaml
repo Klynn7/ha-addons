@@ -1,0 +1,13 @@
+configuration:
+  authorized_keys:
+    name: SSH authorized keys
+    description: >-
+      Public keys allowed to SSH in as root (key auth only). Leave empty to
+      keep sshd off. Add the Proxmox setup node's /root/.ssh/id_rsa.pub only
+      while running "pvecm qdevice setup", then clear it. Restart the add-on
+      after changing this.
+  ssh_port:
+    name: SSH port
+    description: >-
+      Port sshd listens on while authorized keys are set. Point the Proxmox
+      node's /root/.ssh/config at this port.

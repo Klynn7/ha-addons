@@ -11,11 +11,19 @@ arch:
 startup: services
 boot: auto
 init: false
-host_network: true
+# Published ports instead of host networking. Host ports are set in the
+# add-on's Network section; SSH (2222) is unexposed until you give it a port.
+ports:
+  5403/tcp: 5403
+  2222/tcp: null
+ports_description:
+  5403/tcp: corosync-qnetd (Proxmox QDevice)
+  2222/tcp: SSH for pvecm qdevice setup only
 options:
-  ssh_port: 2222
   authorized_keys: []
 schema:
-  ssh_port: port
   authorized_keys:
     - str
+  # Deprecated: the SSH host port is now set in the Network section.
+  # Kept optional so existing configurations still validate.
+  ssh_port: port?

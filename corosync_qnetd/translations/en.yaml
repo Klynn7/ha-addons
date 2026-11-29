@@ -4,10 +4,14 @@ configuration:
     description: >-
       Public keys allowed to SSH in as root (key auth only). Leave empty to
       keep sshd off. Add the Proxmox setup node's /root/.ssh/id_rsa.pub only
-      while running "pvecm qdevice setup", then clear it. Restart the add-on
-      after changing this.
+      while running "pvecm qdevice setup", then clear it. SSH also needs a
+      host port for 2222/tcp under Network. Restart the add-on after changes.
   ssh_port:
-    name: SSH port
+    name: SSH port (deprecated)
     description: >-
-      Port sshd listens on while authorized keys are set. Point the Proxmox
-      node's /root/.ssh/config at this port.
+      Ignored. Set the SSH host port for 2222/tcp in the Network section.
+network:
+  5403/tcp: corosync-qnetd. Proxmox nodes connect here; leave at 5403.
+  2222/tcp: >-
+    SSH, used only for pvecm qdevice setup. Leave blank (unexposed) except
+    while running setup.

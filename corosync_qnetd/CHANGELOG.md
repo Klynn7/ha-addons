@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **No more host networking.** The add-on now publishes only TCP 5403 (qnetd) and 2222 (SSH). This raises the Home Assistant security rating.
+- **SSH port moved to the Network section** and is unexposed by default. `ssh_port` is now ignored. To run `pvecm qdevice setup`, set a host port for `2222/tcp` in addition to `authorized_keys` (see Documentation).
+- **New AppArmor profile**, shipped in complain mode. It logs instead of blocking while the rules are verified, then switches to enforce in a later release.
+
 ## 2026.11.29.1
 
 Debian package updates:

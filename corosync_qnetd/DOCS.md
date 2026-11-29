@@ -2,28 +2,31 @@
 
 Runs `corosync-qnetd`, the arbiter half of a Proxmox QDevice, on your Home Assistant host. It gives a two-node (or other even-sized) Proxmox cluster a third vote, so the cluster stays quorate when one node is down.
 
-- qnetd listens on **TCP 5403** on the host network.
+- qnetd listens on **TCP 5403**, published as a container port (no host networking).
+- An AppArmor profile confines the add-on, with a tighter sub-profile for qnetd itself.
 - Its certificate database and the SSH host key live in the add-on's `/data`, so updates and restarts don't break the QDevice.
 
 ## Configuration
 
-```yaml
-ssh_port: 2222
-authorized_keys: []
-```
+SSH has two switches, and **both** must be on for SSH to work.
 
-### `authorized_keys`
-
-Public SSH keys allowed to log in as root. **This option is the on/off switch for SSH:**
-
-- **Empty (`[]`, the default):** sshd does not run. Only TCP 5403 is open. This is the normal state.
-- **One or more keys:** sshd starts on `ssh_port` and accepts only those keys. Passwords and keyboard-interactive login are disabled.
+| Switch | Where | Default |
+|---|---|---|
+| `authorized_keys` | **Configuration** tab | `[]`, so sshd doesn't run |
+| SSH port `2222/tcp` | **Network** section of the Configuration tab | blank, so the port isn't exposed |
 
 SSH is needed only while you run `pvecm qdevice setup` (or re-run it later). Proxmox uses it to copy the cluster certificates into the add-on. qnetd doesn't need SSH to work.
 
-### `ssh_port`
+### `authorized_keys`
 
-The port sshd listens on while it's on. The default is `2222`, because the host network is shared with Home Assistant and port 22 may already be taken by an SSH add-on.
+Public SSH keys allowed to log in as root. While the list is empty, sshd doesn't run. When it has keys, sshd starts and accepts only those keys; passwords and keyboard-interactive login are disabled.
+
+### Network
+
+- **`5403/tcp`, corosync-qnetd:** the port the Proxmox nodes connect to. Leave it at `5403`.
+- **`2222/tcp`, SSH:** blank by default. Enter a host port (for example `2222`) only while running setup.
+
+`ssh_port` from older versions is ignored. The host port is now set here.
 
 ## Turning SSH on
 
@@ -35,15 +38,15 @@ The port sshd listens on while it's on. The default is `2222`, because the host 
 2. In Home Assistant, open this add-on and go to the **Configuration** tab.
 3. Open the **⋮** menu on the Options card and choose **Edit in YAML**. Long keys are easier to paste here than in the form view. Add the key as a list item:
    ```yaml
-   ssh_port: 2222
    authorized_keys:
      - ssh-rsa AAAAB3NzaC1yc2E...rest-of-key... root@nas
    ```
-   Paste the entire line from step 1 as a single list item. For more than one node, add one `-` item per key.
-4. Click **Save**, then **Restart** the add-on. Options only take effect on start.
-5. Check the **Log** tab. You should see:
+   Paste the entire line from step 1 as a single list item. For more than one node, add one `-` item per key. Click **Save**.
+4. In the **Network** section below, enter `2222` for `2222/tcp` and click **Save**.
+5. **Restart** the add-on. Options and ports only take effect on start.
+6. Check the **Log** tab. You should see:
    ```
-   [qnetd] Starting sshd on port 2222
+   [qnetd] Starting sshd on container port 2222 (expose it under Network)
    ```
    If it says `No authorized_keys set; sshd disabled`, the list is still empty or the add-on wasn't restarted.
 
@@ -79,12 +82,13 @@ pvecm status
    ```yaml
    authorized_keys: []
    ```
-3. **Save** and **Restart**. The log should say `No authorized_keys set; sshd disabled`.
+3. In **Network**, clear the `2222/tcp` field.
+4. **Save** and **Restart**. The log should say `No authorized_keys set; sshd disabled`.
 
 Leave SSH off unless you're re-running `pvecm qdevice setup`, for example after rebuilding a node or adding one to the cluster.
 
 ## Troubleshooting
 
 - **`corosync-qdevice-net-certutil: command not found`** during setup: `corosync-qdevice` isn't installed on one or more nodes.
-- **`pvecm` can't connect:** check that the add-on log shows sshd started, that `/root/.ssh/config` sets the port, and that your firewall allows the Proxmox nodes to reach the HA host on `ssh_port` and 5403.
+- **`pvecm` can't connect:** check that the add-on log shows sshd started, that `2222/tcp` has a host port under **Network**, that `/root/.ssh/config` uses that port, and that your firewall allows the Proxmox nodes to reach the HA host on it and on 5403.
 - **Node shows `A,NV,NMW`:** the nodes can reach qnetd, but the QDevice isn't voting. Check the add-on log for TLS or certificate errors.

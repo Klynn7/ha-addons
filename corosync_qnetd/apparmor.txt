@@ -1,0 +1,96 @@
+#include <tunables/global>
+
+# AppArmor profile for the corosync_qnetd add-on.
+#
+# Shipped in COMPLAIN mode: nothing is blocked; anything outside these rules
+# is logged as apparmor="ALLOWED". After exercising startup, a restart, and a
+# `pvecm qdevice setup`, collect the log on the HA host with:
+#   journalctl _TRANSPORT=audit -g 'corosync_qnetd' | grep ALLOWED
+# then tighten the rules and remove `complain` from both profiles.
+
+profile corosync_qnetd flags=(attach_disconnected,mediate_deleted,complain) {
+  #include <abstractions/base>
+
+  # ---- Setup / supervisor side: run.sh, cert tooling, optional sshd ----
+
+  capability chown,
+  capability dac_override,
+  capability fowner,
+  capability fsetid,
+  capability setuid,
+  capability setgid,
+  capability kill,
+  # sshd privilege separation and session setup
+  capability sys_chroot,
+  capability audit_write,
+
+  network inet stream,
+  network inet6 stream,
+  network unix,
+
+  signal (send, receive) peer=corosync_qnetd{,//*},
+  signal (receive) peer=unconfined,
+
+  # Entry point and tools run by run.sh and by pvecm over SSH
+  /run.sh r,
+  /usr/bin/bash ix,
+  /usr/bin/dash ix,
+  /usr/bin/{jq,mkdir,ln,rm,chown,chmod,cat,cp,mv,date,id,head,tail,tr,sed,grep,ls,touch,stat,readlink,dirname,basename,mktemp,sleep} ix,
+  /usr/bin/{ssh-keygen,scp,setpriv,certutil,pk12util,corosync-qnetd-certutil} ix,
+  /usr/sbin/sshd ix,
+  /usr/lib/openssh/{sshd-session,sshd-auth,sftp-server} ix,
+
+  # qnetd drops into its own, much tighter profile
+  /usr/bin/corosync-qnetd Cx -> qnetd,
+
+  # Add-on state: options.json, NSS database, SSH host key
+  /data/ r,
+  /data/** rwkl,
+  /etc/corosync/ rw,
+  /etc/corosync/** rwl,
+
+  # authorized_keys written from the add-on options
+  /root/ r,
+  /root/.ssh/ rw,
+  /root/.ssh/** rw,
+
+  /etc/** r,
+  /usr/** r,
+  /usr/lib/** mr,
+  /run/ r,
+  /run/** rwk,
+  /tmp/ r,
+  /tmp/** rwk,
+  /var/log/{lastlog,wtmp,btmp} rwk,
+  @{PROC}/** r,
+  /dev/tty rw,
+  /dev/ptmx rw,
+  /dev/pts/* rw,
+
+  # ---- corosync-qnetd: network daemon, runs as coroqnetd ----
+  profile qnetd flags=(attach_disconnected,mediate_deleted,complain) {
+    #include <abstractions/base>
+
+    network inet stream,
+    network inet6 stream,
+    network unix,
+
+    signal (receive) peer=unconfined,
+    signal (receive) peer=corosync_qnetd,
+
+    /usr/bin/corosync-qnetd mr,
+    /usr/lib/** mr,
+
+    # NSS certificate database (/etc/corosync/qnetd -> /data/qnetd)
+    /etc/corosync/ r,
+    /data/qnetd/ r,
+    /data/qnetd/** rwk,
+
+    # Local control socket used by corosync-qnetd-tool
+    /run/corosync-qnetd/ rw,
+    /run/corosync-qnetd/** rwk,
+
+    /etc/{hosts,host.conf,nsswitch.conf,resolv.conf,gai.conf,passwd,group,localtime} r,
+    /usr/share/zoneinfo/** r,
+  }
+}

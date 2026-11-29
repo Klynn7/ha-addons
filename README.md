@@ -8,9 +8,10 @@ Or add it by hand: **Settings → Add-ons → Add-on Store → ⋮ → Repositor
 
 Proxmox QDevice arbiter (`corosync-qnetd`) for an even-node Proxmox cluster, running on the Home Assistant host.
 
-- qnetd listens on TCP 5403 (host network).
+- qnetd listens on TCP 5403, published as a container port (no host networking).
+- Confined by an AppArmor profile (`corosync_qnetd/apparmor.txt`).
 - The NSS cert database and SSH host key persist in `/data`, so updates don't break the QDevice.
-- sshd only runs while `authorized_keys` is non-empty (key auth only, default port 2222). It's needed only for `pvecm qdevice setup`.
+- SSH is needed only for `pvecm qdevice setup`. It's off unless `authorized_keys` is set **and** `2222/tcp` has a host port in the add-on's Network section.
 
 ### Updates
 
@@ -24,4 +25,4 @@ Each release prepends an entry to `corosync_qnetd/CHANGELOG.md` (shown in Home A
 
 Full instructions are in [`corosync_qnetd/DOCS.md`](corosync_qnetd/DOCS.md), which Home Assistant also shows on the add-on's **Documentation** tab. That covers turning SSH on from the **Configuration** tab, running `pvecm qdevice setup`, and turning SSH off again.
 
-In short, `authorized_keys` is the on/off switch for SSH. Add the setup node's `/root/.ssh/id_rsa.pub` and restart the add-on to start sshd on `ssh_port` (key auth only). Set it back to `[]` and restart to stop sshd.
+In short: add the setup node's `/root/.ssh/id_rsa.pub` to `authorized_keys`, give `2222/tcp` a host port under **Network**, and restart. To turn SSH off, undo both and restart.

@@ -8,7 +8,9 @@ exec > >(while IFS= read -r line; do
 done) 2>&1
 
 OPTS=/data/options.json
-SSH_PORT=$(jq -r '.ssh_port' "$OPTS")
+# sshd always listens on 2222 inside the container; the host port (or none)
+# is mapped in the add-on's Network section.
+SSH_PORT=2222
 
 # --- Persist the qnetd NSS database across rebuilds/updates ---
 mkdir -p /data/qnetd /data/ssh
@@ -35,7 +37,7 @@ jq -r '.authorized_keys[]' "$OPTS" > /root/.ssh/authorized_keys
 chmod 600 /root/.ssh/authorized_keys
 
 if [ -s /root/.ssh/authorized_keys ]; then
-    echo "[qnetd] Starting sshd on port ${SSH_PORT}"
+    echo "[qnetd] Starting sshd on container port ${SSH_PORT} (expose it under Network)"
     /usr/sbin/sshd -p "$SSH_PORT" \
         -h /data/ssh/ssh_host_ed25519_key \
         -o PermitRootLogin=prohibit-password \

@@ -44,7 +44,7 @@ jobs:
         run: |
           docker build --pull --no-cache --build-arg BUILD_VERSION=probe -t probe "$ADDON"
           src_hash=$(
-            { sed '/^version:/d' "$ADDON/config.yaml"; cat "$ADDON/Dockerfile" "$ADDON/run.sh"; } \
+            { sed '/^version:/d' "$ADDON/config.yaml"; cat "$ADDON/Dockerfile" "$ADDON/run.sh" "$ADDON/apparmor.txt"; } \
               | sha256sum | cut -d' ' -f1
           )
           {

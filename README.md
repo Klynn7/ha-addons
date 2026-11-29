@@ -15,7 +15,7 @@ Proxmox QDevice arbiter (`corosync-qnetd`) for an even-node Proxmox cluster, run
 
 ### Updates
 
-`.github/workflows/build.yaml` runs weekly. It builds a probe image and compares its full package list (plus add-on sources) against `corosync_qnetd/build-manifest.txt`. If anything changed, it pushes new per-arch images to GHCR, then bumps `version` in `config.yaml`. Turn on **Auto update** for the add-on in Home Assistant to pick these up.
+`.github/workflows/build.yaml` runs weekly. It builds a probe image and compares its full package list (plus add-on sources) against `corosync_qnetd/build-manifest.txt` (add-on sources include `config.yaml`, `Dockerfile`, `run.sh` and `apparmor.txt`, since Supervisor only reloads the AppArmor profile on an update). If anything changed, it pushes new per-arch images to GHCR, then bumps `version` in `config.yaml`. Turn on **Auto update** for the add-on in Home Assistant to pick these up.
 
 Run the workflow manually with **force** to publish without changes.
 

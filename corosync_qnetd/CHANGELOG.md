@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- AppArmor: signal rules now match the installed add-on's profile name, which Supervisor prefixes with the repository ID. Still in complain mode.
+
 ## 2026.11.29.2
 
 - **No more host networking.** The add-on now publishes only TCP 5403 (qnetd) and 2222 (SSH). This raises the Home Assistant security rating.

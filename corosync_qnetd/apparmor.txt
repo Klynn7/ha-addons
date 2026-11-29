@@ -2,6 +2,9 @@
 
 # AppArmor profile for the corosync_qnetd add-on.
 #
+# Supervisor renames the top-level profile to the installed slug (e.g.
+# 564af775_corosync_qnetd), so peer rules match it with a leading wildcard.
+#
 # Shipped in COMPLAIN mode: nothing is blocked; anything outside these rules
 # is logged as apparmor="ALLOWED". After exercising startup, a restart, and a
 # `pvecm qdevice setup`, collect the log on the HA host with:
@@ -28,7 +31,7 @@ profile corosync_qnetd flags=(attach_disconnected,mediate_deleted,complain) {
   network inet6 stream,
   network unix,
 
-  signal (send, receive) peer=corosync_qnetd{,//*},
+  signal (send, receive) peer=*corosync_qnetd{,//*},
   signal (receive) peer=unconfined,
 
   # Entry point and tools run by run.sh and by pvecm over SSH
@@ -76,7 +79,7 @@ profile corosync_qnetd flags=(attach_disconnected,mediate_deleted,complain) {
     network unix,
 
     signal (receive) peer=unconfined,
-    signal (receive) peer=corosync_qnetd,
+    signal (receive) peer=*corosync_qnetd,
 
     /usr/bin/corosync-qnetd mr,
     /usr/lib/** mr,

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026.12.07.1
+
+Debian package updates:
+
+- `corosync-qnetd` `3.0.3-2+b1` → `3.0.3-2+deb13u1`
+- `libssl3t64` `3.5.9-1~deb13u1` → `3.5.10-1~deb13u1`
+- `openssl-provider-legacy` `3.5.9-1~deb13u1` → `3.5.10-1~deb13u1`
+
 ## 2026.11.29.3
 
 - AppArmor: signal rules now match the installed add-on's profile name, which Supervisor prefixes with the repository ID. Still in complain mode.

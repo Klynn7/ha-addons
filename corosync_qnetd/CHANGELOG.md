@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026.12.15.1
+
+Debian package updates:
+
+- `libc-bin` `2.41-12+deb13u5` → `2.41-12+deb13u6`
+- `libc6` `2.41-12+deb13u5` → `2.41-12+deb13u6`
+
 ## 2026.12.07.1
 
 Debian package updates:
